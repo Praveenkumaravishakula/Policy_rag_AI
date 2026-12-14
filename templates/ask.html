@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Q&amp;A</title>
+<style>
+:root { --bg:#f7f8fa; --fg:#1b1f24; --muted:#667; --accent:#2457d6; --card:#fff; --line:#dde1e7; --warn:#b4540a; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa3ad; --accent:#7ba2ff; --card:#1d2128; --line:#2f353d; --warn:#f0a35e; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,sans-serif; }
+main { max-width:760px; margin:0 auto; padding:28px 16px 48px; }
+h1 { margin:0 0 .2rem; font-size:1.6rem; } .muted { color:var(--muted); font-size:.92rem; }
+form { display:flex; gap:8px; margin:18px 0 6px; flex-wrap:wrap; }
+input[type=text] { flex:1 1 300px; padding:10px; font:inherit; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; }
+button { background:var(--accent); color:#fff; border:0; padding:10px 20px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:14px 0; }
+.src { font-size:.9rem; } .src b { color:var(--accent); } .error { color:var(--warn); font-weight:600; }
+</style>
+</head>
+<body><main>
+<h1>Policy Q&amp;A</h1>
+<p class="muted">Answers come only from the documents in <code>{{ docs }}</code>, with citations.</p>
+<form method="post">
+  <input type="text" name="question" value="{{ question or '' }}" placeholder="e.g. How many days of annual leave do I get?" required autofocus>
+  <button type="submit">Ask</button>
+  <label class="muted"><input type="checkbox" name="use_llm" {{ '' if llm_ready else 'disabled' }}> Use Claude{{ '' if llm_ready else ' (set ANTHROPIC_API_KEY)' }}</label>
+</form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if answer %}
+  <div class="card"><strong>Answer</strong><p>{{ answer.text }}</p></div>
+  {% for h in answer.sources %}
+  <div class="card src"><b>[{{ loop.index }}]</b> {{ h.chunk.source }} &middot; {{ h.chunk.heading }}
+    <span class="muted">(score {{ '%.2f' % h.score }})</span><p>{{ h.chunk.text }}</p></div>
+  {% endfor %}
+{% endif %}
+</main></body></html>
